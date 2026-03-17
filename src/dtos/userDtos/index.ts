@@ -1,8 +1,7 @@
 export interface CreateUserDto {
     name: string,
     email: string,
-    passowrd: string,
-    role?: string,
+    password: string,
 }
 
 export interface LoginDto {

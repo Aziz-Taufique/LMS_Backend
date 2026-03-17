@@ -1,16 +1,11 @@
 import mongoose, { Schema, Document, Model } from "mongoose";
+import bcrypt from "bcrypt"
 
 export interface IUser extends Document {
     name: string;
     email: string;
     password: string;
     role: "student" | "admin" | "instructor";
-    lastActive: Date;
-    bio: string;
-    createdCourses: mongoose.Types.ObjectId[];
-    enrolledCourses: {
-        
-    }
 }
 
 const userSchema: Schema<IUser> = new Schema(
@@ -47,15 +42,24 @@ const userSchema: Schema<IUser> = new Schema(
             default: "student"
         },
 
-        lastActive: {
-            type: Date,
-            default: Date.now
-        }
     },
+
     {
         timestamps: true
     }
 );
+
+userSchema.pre<IUser>("save", async function () {
+    try {
+
+        if (!this.isModified("password")) return;
+
+        this.password = await bcrypt.hash(this.password, 12);
+
+    } catch (error) {
+        throw error;
+    }
+});
 
 const User: Model<IUser> = mongoose.model<IUser>("User", userSchema);
 export default User;
